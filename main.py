@@ -1,33 +1,29 @@
 #!/usr/bin/env python3
-"""Pitch a Game in One Line — the final boss's therapist.
+"""Drop a one-line game pitch into entry.txt.
 
-Writes the chosen one-line game pitch to entry.txt in the output
-directory (MAKEFUN_OUTPUT_DIR, default /output). Standard library only.
+The pitch lives in PITCH below. Running this script writes it out on
+its own single line with no trailing newline, into the folder named by
+the MAKEFUN_OUTPUT_DIR environment variable (or /output when unset).
 """
 
 import os
-import sys
+from pathlib import Path
 
-ENTRY = (
-    "You are the final boss's therapist, and every breakthrough "
-    "ends when the hero kicks down the door mid-sentence."
-)
+PITCH = "You are the final boss's therapist, and every breakthrough ends when the hero kicks down the door mid-sentence."
 
 
-def main() -> int:
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    path = os.path.join(output_dir, "entry.txt")
-    # No trailing newline: the entry is exactly one line.
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(ENTRY)
-    chars = len(ENTRY)
-    print(f"wrote {path}: {chars} chars")
-    assert 1 <= chars <= 150, f"entry must be 1-150 chars, got {chars}"
-    assert ENTRY.strip(), "entry must not be all whitespace"
-    print("self-check OK: 1-150 chars, non-blank, UTF-8")
-    return 0
+def run() -> None:
+    pitch = PITCH.strip()
+    assert pitch, "pitch line must not be empty"
+    assert "\n" not in pitch, "pitch line must fit on one line"
+    assert 1 <= len(pitch) <= 150, "pitch line must be 1-150 characters"
+
+    folder = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    destination = folder / "entry.txt"
+    destination.write_text(pitch, encoding="utf-8")
+    print(f"pitch saved: {len(pitch)} characters in {destination}")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    run()
